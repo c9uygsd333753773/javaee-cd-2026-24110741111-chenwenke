@@ -9,7 +9,7 @@
     <version>1.0.0</version>
     <packaging>war</packaging>
     <name>student-management-system</name>
-    <description>学生综合管理系统（Java EE + Servlet + MySQL）</description>
+    <description>学生综合管理系统（Java EE 8 + Servlet 4.0 + MySQL）</description>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>
@@ -18,11 +18,11 @@
     </properties>
 
     <dependencies>
-        <!-- Servlet API（Jakarta EE，Tomcat 10+ 已内置，provided） -->
+        <!-- Servlet API（Java EE 8，Tomcat 9 已内置，provided） -->
         <dependency>
-            <groupId>jakarta.servlet</groupId>
-            <artifactId>jakarta.servlet-api</artifactId>
-            <version>6.0.0</version>
+            <groupId>javax.servlet</groupId>
+            <artifactId>javax.servlet-api</artifactId>
+            <version>4.0.1</version>
             <scope>provided</scope>
         </dependency>
 
@@ -38,6 +38,13 @@
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
             <version>2.10.1</version>
+        </dependency>
+
+        <!-- JSTL 标签库（Java EE 8 的 javax 版本） -->
+        <dependency>
+            <groupId>javax.servlet</groupId>
+            <artifactId>jstl</artifactId>
+            <version>1.2</version>
         </dependency>
     </dependencies>
 
