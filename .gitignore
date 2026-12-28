@@ -1,0 +1,37 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.classpath
+*.project
+.settings/
+.factorypath
+
+# 本地数据库配置（仓库只保留 db.properties.example 模板）
+src/main/resources/db.properties
+*.local.properties
+
+# 本地环境变量、密钥与证书
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.jks
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 上传的课件文件（保留目录，忽略内容）
+src/main/webapp/uploads/*
+!src/main/webapp/uploads/.gitkeep
