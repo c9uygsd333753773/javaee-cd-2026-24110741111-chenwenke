@@ -51,8 +51,14 @@ public class UserService {
     }
 
     public List<User> listByRole(String role) {
-        if (role == null || role.isEmpty()) return userDao.findAll();
-        return userDao.findByRole(role);
+        List<User> users = (role == null || role.isEmpty()) ? userDao.findAll() : userDao.findByRole(role);
+        return clearPasswords(users);
+    }
+
+    /** DAO 映射包含 password 列；面向管理端的列表必须先清空哈希，禁止回传。 */
+    static List<User> clearPasswords(List<User> users) {
+        for (User u : users) u.setPassword(null);
+        return users;
     }
 
     /** 删除账号（并清理关联的教师档案） */
