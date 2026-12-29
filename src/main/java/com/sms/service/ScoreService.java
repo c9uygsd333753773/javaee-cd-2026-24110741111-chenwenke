@@ -24,9 +24,21 @@ public class ScoreService {
     }
 
     public String save(Score s) {
-        if (s.getScore() == null) return "成绩不能为空";
-        if (s.getScore() < 0 || s.getScore() > 100) return "成绩必须在 0-100 之间";
+        String err = validateScore(s.getScore());
+        if (err != null) return err;
         scoreDao.upsert(s);
+        return null;
+    }
+
+    /**
+     * 校验成绩输入；合法返回 null，否则返回可读错误。
+     * 独立成包级纯函数，便于单元测试覆盖 0、100、越界及非有限数。
+     */
+    static String validateScore(Double value) {
+        if (value == null) return "成绩不能为空";
+        if (Double.isNaN(value) || Double.isInfinite(value) || value < 0 || value > 100) {
+            return "成绩必须在 0-100 之间";
+        }
         return null;
     }
 
@@ -50,7 +62,14 @@ public class ScoreService {
 
     /** 计算学生加权平均分与 GPA */
     public Map<String, Object> computeGpa(Long studentId) {
-        List<Score> scores = scoreDao.findByStudent(studentId);
+        return summarizeGpa(scoreDao.findByStudent(studentId));
+    }
+
+    /**
+     * 对成绩列表执行学分加权汇总（纯计算，不访问数据库）。
+     * 加权平均分 = Σ(成绩×学分)/Σ学分；GPA = Σ(绩点×学分)/Σ学分。
+     */
+    static Map<String, Object> summarizeGpa(List<Score> scores) {
         double totalScoreCredit = 0, totalCredit = 0, totalGpaCredit = 0;
         for (Score s : scores) {
             if (s.getScore() == null || s.getCredit() == null) continue;
