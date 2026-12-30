@@ -5,11 +5,14 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * 成绩业务纯规则测试：不连接数据库，验证边界、加权 GPA、分布和 CSV 生成。
@@ -143,10 +146,47 @@ class ScoreServiceTest {
         assertEquals(expected, service.exportCsv(Arrays.asList(first, second)));
     }
 
+    @Test
+    void rankingSummaryReturnsOrderedListAndLocatesStudentPosition() {
+        List<Map<String, Object>> ranking = new ArrayList<>();
+        ranking.add(rankingRow(1L, "李同学", 92.0));
+        ranking.add(rankingRow(2L, "陈同学", 85.5));
+        ranking.add(rankingRow(3L, "赵同学", null));
+
+        Map<String, Object> own = ScoreService.rankingSummary(ranking, 2L);
+        assertEquals(2, own.get("rank"));
+        assertEquals(3, own.get("total"));
+        assertEquals(ranking, own.get("ranking"));
+
+        Map<String, Object> absent = ScoreService.rankingSummary(ranking, 99L);
+        assertEquals(0, absent.get("rank"));
+        assertEquals(3, absent.get("total"));
+    }
+
+    @Test
+    void rankingSummaryForTeacherViewOmitsPersonalRank() {
+        List<Map<String, Object>> ranking = new ArrayList<>();
+        ranking.add(rankingRow(1L, "李同学", 92.0));
+        Map<String, Object> all = ScoreService.rankingSummary(ranking, null);
+        assertFalse(all.containsKey("rank"));
+        assertEquals(1, all.get("total"));
+        assertTrue(((List<?>) all.get("ranking")).contains(ranking.get(0)));
+        assertTrue(ScoreService.rankingSummary(new ArrayList<>(), null).get("ranking") instanceof List);
+        assertEquals(0, ScoreService.rankingSummary(new ArrayList<>(), null).get("total"));
+    }
+
     private static Score score(Double value, Double credit) {
         Score s = new Score();
         s.setScore(value);
         s.setCredit(credit);
         return s;
+    }
+
+    private static Map<String, Object> rankingRow(Long studentId, String name, Double avg) {
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("studentId", studentId);
+        row.put("studentName", name);
+        row.put("avgScore", avg);
+        return row;
     }
 }
