@@ -167,6 +167,12 @@
                 </div>
                 <div id="distBars"></div>
             </div>
+            <div class="panel"><h3>班级成绩排名（加权平均分）</h3>
+                <div class="toolbar">
+                    <select id="rankClass" onchange="loadClassRanking()"><option value="">选择班级</option></select>
+                </div>
+                <div id="rankBars"></div>
+            </div>
         </section>
 
         <!-- 资源管理 -->
@@ -558,6 +564,7 @@ async function loadStats() {
     renderBars($('classAvgBars'), ca.data.list, 'avgScore');
     renderBars($('courseAvgBars'), coa.data.list, 'avgScore');
     fillSelect($('distClass'), cla.data, c => c.name, c => c.id, '选择班级');
+    fillSelect($('rankClass'), cla.data, c => c.name, c => c.id, '选择班级');
 }
 function renderBars(el, list, key) {
     const max = Math.max(...list.map(x => x[key] || 0), 1);
@@ -576,6 +583,21 @@ async function loadDistribution() {
     $('distBars').innerHTML = list.map(x =>
         '<div class="bar-row"><div class="bar-label">' + x.range + '</div>' +
         '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(x.count / max * 100, x.count ? 3 : 0) + '%">' + x.count + '人</div></div></div>'
+    ).join('');
+}
+async function loadClassRanking() {
+    const classId = $('rankClass').value;
+    if (!classId) { $('rankBars').innerHTML = ''; return; }
+    const r = await request('/score', { method: 'classRanking', classId });
+    if (r.code !== 0) { $('rankBars').innerHTML = '<div class="empty">' + esc(r.msg) + '</div>'; return; }
+    const list = r.data.ranking || [];
+    if (!list.length) { $('rankBars').innerHTML = '<div class="empty">该班级暂无成绩数据</div>'; return; }
+    const max = Math.max(...list.map(x => x.avgScore || 0), 1);
+    $('rankBars').innerHTML = list.map((x, i) =>
+        '<div class="bar-row"><div class="bar-label">' + (i + 1) + '. ' + esc(x.studentName || x.studentNo || '') + '</div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' +
+        (x.avgScore == null ? 0 : Math.max(x.avgScore / max * 100, x.avgScore > 0 ? 2 : 1)) + '%">' +
+        (x.avgScore == null ? '暂无' : x.avgScore) + '</div></div></div>'
     ).join('');
 }
 
