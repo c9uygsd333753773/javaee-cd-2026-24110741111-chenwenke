@@ -10,7 +10,10 @@ function contextPath() {
         const i = p.indexOf(m);
         if (i >= 0) return p.substring(0, i);
     }
-    return '';
+    // 直接访问上下文根（如 /sms/ 或 /）时，浏览器地址保持为目录而不是 login.html。
+    // 去掉末尾斜杠即可得到 /sms；根路径 / 则得到空字符串。
+    if (p.endsWith('/')) return p.slice(0, -1);
+    return p;
 }
 
 /**
