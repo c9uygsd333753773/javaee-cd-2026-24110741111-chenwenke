@@ -39,7 +39,7 @@ useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=fals
 ```bash
 mvn clean package
 # 产物：target/sms.war
-# 自动运行 JUnit；已验证：2026-12-29 主代码 43 个源文件 + 4 个测试类，16/16 通过，BUILD SUCCESS
+# 自动运行 JUnit；已验证：2026-12-30 主代码 43 个源文件 + 5 个测试类，21/21 通过，BUILD SUCCESS
 ```
 
 ## 5. 部署到 Tomcat 9
