@@ -31,12 +31,9 @@ public class UserServlet extends BaseServlet {
 
     /** 登录 */
     public void login(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (!requireParams(req, resp, "用户名和密码不能为空", "username", "password")) return;
         String username = param(req, "username");
         String password = param(req, "password");
-        if (username == null || password == null) {
-            writeJson(resp, Result.fail("用户名和密码不能为空"));
-            return;
-        }
         User user = userService.login(username, password);
         if (user == null) {
             writeJson(resp, Result.fail("用户名或密码错误"));
@@ -68,14 +65,11 @@ public class UserServlet extends BaseServlet {
 
     /** 注册（默认注册为学生账号） */
     public void register(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        if (!requireParams(req, resp, "用户名、密码、姓名、学号均不能为空", "username", "password", "name", "studentNo")) return;
         String username = param(req, "username");
         String password = param(req, "password");
         String name = param(req, "name");
         String studentNo = param(req, "studentNo");
-        if (username == null || password == null || name == null || studentNo == null) {
-            writeJson(resp, Result.fail("用户名、密码、姓名、学号均不能为空"));
-            return;
-        }
         Student s = new Student();
         s.setStudentNo(studentNo);
         s.setName(name);

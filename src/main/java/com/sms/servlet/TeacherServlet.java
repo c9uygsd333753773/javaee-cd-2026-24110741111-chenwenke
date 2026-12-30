@@ -25,13 +25,10 @@ public class TeacherServlet extends BaseServlet {
 
     public void add(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         requireRole(req, "ADMIN");
+        if (!requireParams(req, resp, "用户名和密码不能为空", "username", "password")) return;
         Teacher t = buildTeacher(req);
         String username = param(req, "username");
         String password = param(req, "password");
-        if (username == null || password == null) {
-            writeJson(resp, Result.fail("用户名和密码不能为空"));
-            return;
-        }
         String err = teacherService.add(t, username, password);
         if (err != null) {
             writeJson(resp, Result.fail(err));

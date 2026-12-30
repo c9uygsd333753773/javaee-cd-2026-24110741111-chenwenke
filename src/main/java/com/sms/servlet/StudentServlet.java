@@ -52,13 +52,10 @@ public class StudentServlet extends BaseServlet {
     /** 管理员：新增学生（同时创建账号） */
     public void add(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         requireRole(req, "ADMIN");
+        if (!requireParams(req, resp, "用户名和密码不能为空", "username", "password")) return;
         Student s = buildStudent(req);
         String username = param(req, "username");
         String password = param(req, "password");
-        if (username == null || password == null) {
-            writeJson(resp, Result.fail("用户名和密码不能为空"));
-            return;
-        }
         String err = studentService.add(s, username, password);
         if (err != null) {
             writeJson(resp, Result.fail(err));
