@@ -24,6 +24,13 @@ public class BaseServlet extends HttpServlet {
     protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
         resp.setCharacterEncoding("UTF-8");
+        // 同源页面不需要预检；如未来确有跨域前端，应由受控反向代理/白名单 CORS 处理。
+        // 这里显式结束 OPTIONS，避免其落入反射分发被当成不存在的 index 方法。
+        if ("OPTIONS".equalsIgnoreCase(req.getMethod())) {
+            resp.setHeader("Allow", "GET, POST, OPTIONS");
+            resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            return;
+        }
         String method = req.getParameter("method");
         if (method == null || method.trim().isEmpty()) method = "index";
         try {
@@ -64,6 +71,21 @@ public class BaseServlet extends HttpServlet {
     protected String param(HttpServletRequest req, String name) {
         String v = req.getParameter(name);
         return (v == null || v.trim().isEmpty()) ? null : v.trim();
+    }
+
+    /**
+     * 通用必填校验：只要有一个参数缺失/全空白就写出统一失败响应并返回 false。
+     * 调用方在返回 false 时立即 return，避免重复手写多字段判空。
+     */
+    protected boolean requireParams(HttpServletRequest req, HttpServletResponse resp, String message, String... names)
+            throws IOException {
+        for (String name : names) {
+            if (param(req, name) == null) {
+                writeJson(resp, Result.fail(message));
+                return false;
+            }
+        }
+        return true;
     }
 
     protected Long longParam(HttpServletRequest req, String name) {

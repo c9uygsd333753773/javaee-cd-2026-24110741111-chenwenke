@@ -88,17 +88,32 @@ public class ScoreService {
 
     /** 学生在班级内的排名 */
     public Map<String, Object> rankInClass(Long classId, Long studentId) {
-        List<Map<String, Object>> ranking = scoreDao.findClassRanking(classId);
+        return rankingSummary(scoreDao.findClassRanking(classId), studentId);
+    }
+
+    /** 教师/管理员查看班级完整排名（不返回某个学生的个人名次字段） */
+    public Map<String, Object> classRanking(Long classId) {
+        return rankingSummary(scoreDao.findClassRanking(classId), null);
+    }
+
+    /**
+     * 根据已按加权平均分降序排列的 SQL 结果生成名次视图（纯函数，便于单测）。
+     * studentId 非空时额外定位该生序号；并列名次与 NULL 排序口径仍见需求 GAP-08。
+     */
+    static Map<String, Object> rankingSummary(List<Map<String, Object>> ranking, Long studentId) {
         int rank = 0;
         int total = ranking.size();
-        for (int i = 0; i < ranking.size(); i++) {
-            if (Long.valueOf(String.valueOf(ranking.get(i).get("studentId"))).equals(studentId)) {
-                rank = i + 1;
-                break;
+        if (studentId != null) {
+            for (int i = 0; i < ranking.size(); i++) {
+                Object value = ranking.get(i).get("studentId");
+                if (value != null && Long.valueOf(String.valueOf(value)).equals(studentId)) {
+                    rank = i + 1;
+                    break;
+                }
             }
         }
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("rank", rank);
+        if (studentId != null) m.put("rank", rank);
         m.put("total", total);
         m.put("ranking", ranking);
         return m;

@@ -2,8 +2,11 @@ package com.sms.servlet;
 
 import com.sms.dao.ScoreDao;
 import com.sms.dao.StudentDao;
+import com.sms.dao.ClazzDao;
+import com.sms.entity.Clazz;
 import com.sms.entity.Score;
 import com.sms.entity.Student;
+import com.sms.entity.User;
 import com.sms.service.ScoreService;
 import com.sms.util.Result;
 
@@ -24,6 +27,7 @@ public class ScoreServlet extends BaseServlet {
     private final ScoreService scoreService = new ScoreService();
     private final StudentDao studentDao = new StudentDao();
     private final ScoreDao scoreDao = new ScoreDao();
+    private final ClazzDao clazzDao = new ClazzDao();
 
     /** 学生：我的成绩 */
     public void listMy(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -89,6 +93,34 @@ public class ScoreServlet extends BaseServlet {
             return;
         }
         writeJson(resp, Result.ok(scoreService.rankInClass(s.getClassId(), s.getId())));
+    }
+
+    /**
+     * 教师/管理员查看某班完整成绩排名（前端以条形图展示）。
+     * 教师只能查看自己授课或担任班主任的班级，避免新增接口复制对象级越权问题。
+     */
+    public void classRanking(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        requireRole(req, "ADMIN", "TEACHER");
+        Long classId = longParam(req, "classId");
+        if (classId == null) {
+            writeJson(resp, Result.fail("参数错误"));
+            return;
+        }
+        User u = requireLogin(req);
+        if ("TEACHER".equals(u.getRole())) {
+            boolean ownClass = false;
+            for (Clazz c : clazzDao.findByTeacher(getProfileId(req))) {
+                if (classId.equals(c.getId())) {
+                    ownClass = true;
+                    break;
+                }
+            }
+            if (!ownClass) {
+                writeJson(resp, Result.fail("无权限查看该班级"));
+                return;
+            }
+        }
+        writeJson(resp, Result.ok(scoreService.classRanking(classId)));
     }
 
     /** 教师/管理员：导出某课程某班级成绩 CSV */
